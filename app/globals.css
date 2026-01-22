@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  /* Enforce Dark Mode by default */
+  --background: #050505;
+  --foreground: #e5e5e5;
+
+  /* Accent Colors */
+  --accent-primary: #00f2ff;
+  /* Cyan */
+  --accent-danger: #ff0055;
+  /* Red */
+  --accent-warning: #ffaa00;
+  /* Orange */
+
+  --panel-bg: #111111;
+  --panel-border: #222222;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel-bg: var(--panel-bg);
+  --color-panel-border: var(--panel-border);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-danger: var(--accent-danger);
+  --color-accent-warning: var(--accent-warning);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Custom Utilities */
+.glass-panel {
+  background: rgba(17, 17, 17, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.neon-text {
+  text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+}
+
+.input-reset {
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+}
+
+/* Custom Scrollbar - Neon Theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+  border-left: 1px solid #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  /* Slate 800 */
+  border-radius: 4px;
+  border: 1px solid #334155;
+  /* Slate 700 */
+  transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #06b6d4;
+  /* Cyan 500 */
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+  /* Glowing effect */
+  border-color: #0891b2;
+}
+
+/* For Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1e293b #0a0a0a;
+}
