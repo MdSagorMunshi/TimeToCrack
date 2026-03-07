@@ -18,7 +18,7 @@ export type CharsetAnalysis = {
 };
 
 export type Penalty = {
-    type: 'REPEAT' | 'SEQUENCE' | 'KEYBOARD' | 'COMMON';
+    type: 'REPEAT' | 'SEQUENCE' | 'KEYBOARD' | 'COMMON' | 'CONTEXT';
     description: string;
     bitReduction: number;
 };
@@ -66,7 +66,7 @@ export function analyzeCharset(password: string): CharsetAnalysis {
 /**
  * Detects patterns and calculates penalties.
  */
-function detectPenalties(password: string): Penalty[] {
+function detectPenalties(password: string, contextWords: string[] = []): Penalty[] {
     const penalties: Penalty[] = [];
     const lower = password.toLowerCase();
 
@@ -132,13 +132,37 @@ function detectPenalties(password: string): Penalty[] {
         }
     });
 
+    // 4. Context words
+    if (contextWords.length > 0) {
+        // Map common leet speak
+        const leetMap: Record<string, string> = {
+            '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i'
+        };
+        const normalized = lower.replace(/[0134578@$!]/g, m => leetMap[m] || m);
+        
+        contextWords.forEach(word => {
+            const w = word.toLowerCase().trim();
+            if (w.length < 3) return; // Skip very short context words
+            
+            if (lower.includes(w) || normalized.includes(w)) {
+                if (!penalties.some(p => p.type === 'CONTEXT' && p.description.includes(w))) {
+                    penalties.push({
+                        type: 'CONTEXT',
+                        description: `Contains personal context "${w}"`,
+                        bitReduction: Math.min(w.length * 4, 30), // Heavy penalty up to 30 bits
+                    });
+                }
+            }
+        });
+    }
+
     return penalties;
 }
 
 /**
  * Calculates theoretical entropy in bits with penalty deductions.
  */
-export function calculateAdvancedEntropy(password: string): AnalysisResult {
+export function calculateAdvancedEntropy(password: string, contextWords: string[] = []): AnalysisResult {
     const charsetAnalysis = analyzeCharset(password);
     const { charsetSize } = charsetAnalysis;
 
@@ -147,7 +171,7 @@ export function calculateAdvancedEntropy(password: string): AnalysisResult {
     }
 
     const baseEntropy = password.length * Math.log2(charsetSize);
-    const penalties = detectPenalties(password);
+    const penalties = detectPenalties(password, contextWords);
 
     const totalDeduction = penalties.reduce((sum, p) => sum + p.bitReduction, 0);
     const finalEntropy = Math.max(0, baseEntropy - totalDeduction);

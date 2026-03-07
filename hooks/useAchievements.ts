@@ -42,6 +42,18 @@ const ACHIEVEMENT_LIST: Omit<Achievement, "unlockedAt">[] = [
         title: "I Accept My Shame",
         description: "Dismissed the Sarcastic Popup.",
         icon: "🤡"
+    },
+    {
+        id: "company_man",
+        title: "The Company Man",
+        description: "Password ends in !2024 or similar.",
+        icon: "🏢"
+    },
+    {
+        id: "keyboard_smasher",
+        title: "Keyboard Smasher",
+        description: "Mashed the keyboard at warp speed.",
+        icon: "💥"
     }
 ];
 

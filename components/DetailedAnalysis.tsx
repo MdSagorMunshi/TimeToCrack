@@ -4,14 +4,16 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { Penalty } from "@/lib/cryptoMath";
+import KeyboardHeatmap from "./KeyboardHeatmap";
 
 interface DetailedAnalysisProps {
     baseEntropy: number;
     finalEntropy: number;
     penalties: Penalty[];
+    password: string;
 }
 
-export default function DetailedAnalysis({ baseEntropy, finalEntropy, penalties }: DetailedAnalysisProps) {
+export default function DetailedAnalysis({ baseEntropy, finalEntropy, penalties, password }: DetailedAnalysisProps) {
     return (
         <div className="w-full max-w-2xl mx-auto mt-8 bg-panel-bg border border-white/5 rounded-lg overflow-hidden">
             <div className="p-4 border-b border-white/5 bg-white/5 flex justify-between items-center">
@@ -61,6 +63,8 @@ export default function DetailedAnalysis({ baseEntropy, finalEntropy, penalties 
                     <span className="text-cyan-400">Final Effective Entropy</span>
                     <span className="text-cyan-400 font-mono text-lg">{finalEntropy.toFixed(1)} bits</span>
                 </div>
+
+                <KeyboardHeatmap password={password} />
             </div>
         </div>
     );

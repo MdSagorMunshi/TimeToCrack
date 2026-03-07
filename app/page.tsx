@@ -6,6 +6,8 @@ import InputPanel from "@/components/InputPanel";
 import ResultsDashboard from "@/components/ResultsDashboard";
 import CrackTimeline from "@/components/CrackTimeline";
 import DetailedAnalysis from "@/components/DetailedAnalysis";
+import EntropyHistory, { EntropyDataPoint } from "@/components/EntropyHistory";
+import PasskeyDemo from "@/components/PasskeyDemo";
 import MethodologyModal from "@/components/MethodologyModal";
 import ExportButton from "@/components/ExportButton";
 import LeakWarning from "@/components/LeakWarning";
@@ -41,6 +43,9 @@ export default function Home() {
   const [showMethodology, setShowMethodology] = useState(false);
   const [showTips, setShowTips] = useState(false);
   const [showBattle, setShowBattle] = useState(false); // Battle Mode State
+  const [contextWords, setContextWords] = useState<string[]>([]);
+  const [entropyHistory, setEntropyHistory] = useState<EntropyDataPoint[]>([]);
+  const [attemptCount, setAttemptCount] = useState(0);
 
   // Leak Checker State
   const [leakCount, setLeakCount] = useState<number | null>(null);
@@ -49,6 +54,10 @@ export default function Home() {
   // Sarcasm State
   const [showSarcasm, setShowSarcasm] = useState(false);
   const [activeInsult, setActiveInsult] = useState("");
+
+  // Typing tracking (For achievement)
+  const [lastTyped, setLastTyped] = useState(0);
+  const [fastKeystrokes, setFastKeystrokes] = useState(0);
 
   // Legal Modal State
   const [showLegal, setShowLegal] = useState(false);
@@ -80,6 +89,16 @@ export default function Home() {
   };
 
   const handlePasswordChange = (val: string) => {
+    const now = Date.now();
+    if (val.length > password.length) {
+      if (now - lastTyped < 50) {
+        setFastKeystrokes(k => k + 1);
+      } else {
+        setFastKeystrokes(0);
+      }
+    }
+    setLastTyped(now);
+
     setPassword(val);
     setLeakCount(null);
     setShowSarcasm(false); // Hide sarcasm when typing starts again
@@ -96,6 +115,10 @@ export default function Home() {
     setLegalTab(tab);
     setShowLegal(true);
   };
+
+  // Real-time analysis with advanced penalty logic
+  const analysis = analyzeCharset(password);
+  const advanced = calculateAdvancedEntropy(password, contextWords);
 
   // Debounce for Leak Checker
   useEffect(() => {
@@ -116,9 +139,33 @@ export default function Home() {
     return () => clearTimeout(timeoutId);
   }, [password]);
 
-  // Real-time analysis with advanced penalty logic
-  const analysis = analyzeCharset(password);
-  const advanced = calculateAdvancedEntropy(password);
+  // Debounce for Entropy History
+  useEffect(() => {
+    if (!password) {
+      setEntropyHistory([]);
+      setAttemptCount(0);
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      setAttemptCount((prev: number) => {
+        const next = prev + 1;
+        setEntropyHistory((curr: EntropyDataPoint[]) => {
+          // Avoid recording duplicate sequential scores
+          if (curr.length > 0 && curr[curr.length - 1].entropy === advanced.finalEntropy) {
+            return curr;
+          }
+          const newHistory = [...curr, { attempt: next, entropy: advanced.finalEntropy }];
+          // Keep last 15
+          if (newHistory.length > 15) return newHistory.slice(newHistory.length - 15);
+          return newHistory;
+        });
+        return next;
+      });
+    }, 1000);
+
+    return () => clearTimeout(timeoutId);
+  }, [password, advanced.finalEntropy]);
 
   const combinations = calculateCombinations(password, analysis.charsetSize);
   const quantumTime = calculateQuantumTime(combinations);
@@ -133,7 +180,9 @@ export default function Home() {
   useEffect(() => {
     if (advanced.finalEntropy > 120) unlock("paranoiac");
     if (password === "qwerty" || password === "123456") unlock("lazy_dog");
-  }, [advanced.finalEntropy, password, unlock]);
+    if (password.endsWith("!2024") || password.endsWith("!2025")) unlock("company_man");
+    if (fastKeystrokes > 10) unlock("keyboard_smasher");
+  }, [advanced.finalEntropy, password, fastKeystrokes, unlock]);
 
   const toggleMethodology = () => {
     setShowMethodology(true);
@@ -178,6 +227,36 @@ export default function Home() {
       <div className="fixed inset-0 z-[-1] pointer-events-none">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-gradient-to-b from-cyan-500/5 to-transparent blur-3xl" />
       </div>
+
+      {/* GAME OVER SCREEN */}
+      <AnimatePresence>
+        {leakCount !== null && leakCount >= 1000000 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, filter: ['invert(0)', 'invert(0.1)', 'invert(0)'] }}
+            transition={{ duration: 0.1, repeat: Infinity }}
+            className="fixed inset-0 z-[10000] bg-red-950 flex flex-col items-center justify-center text-white p-4"
+          >
+            <motion.h1 
+              animate={{ x: [-2, 2, -2], y: [1, -1, 1] }} 
+              transition={{ duration: 0.1, repeat: Infinity }}
+              className="text-6xl md:text-9xl font-black mb-4 text-red-500 mix-blend-screen"
+            >
+              GAME OVER
+            </motion.h1>
+            <p className="text-xl md:text-2xl font-mono text-center">
+              YOUR PASSWORD WAS FOUND OVER {leakCount.toLocaleString()} TIMES.
+            </p>
+            <p className="text-lg font-mono mt-4 text-red-400">PWNED. COMPROMISED. DESTROYED.</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-12 px-8 py-4 bg-black text-white text-xl font-bold border-2 border-red-500 hover:bg-red-500 hover:text-black transition-colors"
+            >
+              REBOOT SYSTEM
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* SECURE CONTENT: Only rendered if consent is explicitly TRUE */}
       {/* This prevents bypassing the modal by deleting HTML elements */}
@@ -228,10 +307,14 @@ export default function Home() {
               </p>
             </motion.div>
 
+            <PasskeyDemo />
+
             <InputPanel
               password={password}
               onChange={handlePasswordChange}
               onClear={() => handlePasswordChange("")}
+              contextWords={contextWords}
+              onContextChange={setContextWords}
             />
 
             {/* Only show results if password has length */}
@@ -270,7 +353,10 @@ export default function Home() {
                     baseEntropy={advanced.baseEntropy}
                     finalEntropy={advanced.finalEntropy}
                     penalties={advanced.penalties}
+                    password={password}
                   />
+
+                  <EntropyHistory history={entropyHistory} />
                 </div>
               </motion.div>
             )}
