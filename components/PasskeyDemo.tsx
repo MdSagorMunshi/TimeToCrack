@@ -33,7 +33,6 @@ export default function PasskeyDemo() {
                     { alg: -257, type: "public-key" }
                 ],
                 authenticatorSelection: {
-                    authenticatorAttachment: "platform",
                     residentKey: "preferred",
                     requireResidentKey: false,
                     userVerification: "preferred"
