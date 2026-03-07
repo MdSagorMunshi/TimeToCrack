@@ -1,4 +1,18 @@
 
+import { zxcvbn, zxcvbnOptions } from '@zxcvbn-ts/core';
+import * as zxcvbnCommonPackage from '@zxcvbn-ts/language-common';
+import * as zxcvbnEnPackage from '@zxcvbn-ts/language-en';
+
+const options = {
+    translations: zxcvbnEnPackage.translations,
+    graphs: zxcvbnCommonPackage.adjacencyGraphs,
+    dictionary: {
+        ...zxcvbnCommonPackage.dictionary,
+        ...zxcvbnEnPackage.dictionary,
+    },
+};
+zxcvbnOptions.setOptions(options);
+
 /**
  * TimeToCrack - Core Cryptographic Mathematics
  * 
@@ -18,7 +32,7 @@ export type CharsetAnalysis = {
 };
 
 export type Penalty = {
-    type: 'REPEAT' | 'SEQUENCE' | 'KEYBOARD' | 'COMMON' | 'CONTEXT';
+    type: 'REPEAT' | 'SEQUENCE' | 'KEYBOARD' | 'COMMON' | 'CONTEXT' | 'ZXCVBN';
     description: string;
     bitReduction: number;
 };
@@ -153,6 +167,27 @@ function detectPenalties(password: string, contextWords: string[] = []): Penalty
                     });
                 }
             }
+        });
+    }
+
+    // 5. Zxcvbn Neural-Net Analysis (Catches human patterns, dates, names, etc.)
+    const zxcvbnResult = zxcvbn(password);
+    // Zxcvbn gives a score from 0 (terrible) to 4 (great)
+    if (zxcvbnResult.score <= 2) {
+        // Find the most prominent warning/suggestion if any
+        let desc = "Dictionary or predictable human pattern detected";
+        if (zxcvbnResult.feedback.warning) {
+            desc = zxcvbnResult.feedback.warning;
+        }
+
+        // Apply a severe penalty for low zxcvbn scores because this means
+        // a smart dictionary attack will crack it instantly, regardless of length
+        const zxcvbnPenalty = zxcvbnResult.score === 0 ? 40 : zxcvbnResult.score === 1 ? 25 : 15;
+        
+        penalties.push({
+            type: 'ZXCVBN',
+            description: `Zxcvbn Analysis: ${desc}`,
+            bitReduction: zxcvbnPenalty,
         });
     }
 

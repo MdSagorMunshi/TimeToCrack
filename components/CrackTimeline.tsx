@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ATTACKERS, calculateCrackTime, calculateQuantumTime } from "@/lib/attackModels";
 import { formatDuration } from "@/lib/cryptoMath";
@@ -11,6 +12,11 @@ interface CrackTimelineProps {
 }
 
 export default function CrackTimeline({ combinations }: CrackTimelineProps) {
+    const [year, setYear] = useState<number>(2024);
+
+    // Moore's Law: Computing power roughly doubles every 2 years
+    // Multiplier = 2 ^ ((CurrentYear - BaseYear) / 2)
+    const hardwareMultiplier = Math.pow(2, (year - 2024) / 2);
 
     // Define scenarios
     const scenarios = [
@@ -22,8 +28,19 @@ export default function CrackTimeline({ combinations }: CrackTimelineProps) {
 
     const quantumTime = calculateQuantumTime(combinations);
     const scenariosWithQuantum = [
-        ...scenarios.map(s => ({ ...s, time: calculateCrackTime(combinations, s.speed), isQuantum: false })),
-        { label: "Quantum Computer (Grover's)", speed: 0, time: quantumTime, icon: Zap, color: "bg-cyan-400", isQuantum: true }
+        ...scenarios.map(s => ({ 
+            ...s, 
+            time: calculateCrackTime(combinations, s.speed * hardwareMultiplier), 
+            isQuantum: false 
+        })),
+        { 
+            label: "Quantum Computer (Grover's)", 
+            speed: 0, 
+            time: quantumTime / hardwareMultiplier, 
+            icon: Zap, 
+            color: "bg-cyan-400", 
+            isQuantum: true 
+        }
     ];
 
     // Helper to calculate bar width (logarithmic)
@@ -57,10 +74,34 @@ export default function CrackTimeline({ combinations }: CrackTimelineProps) {
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto px-4 mt-8 space-y-4">
-            <h3 className="text-gray-500 font-mono text-xs uppercase tracking-widest mb-4 border-b border-white/10 pb-2">
-                Estimated Crack Times
-            </h3>
+        <div className="w-full max-w-4xl mx-auto px-4 mt-8 space-y-4 bg-black/40 p-6 rounded-xl border border-white/5">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b border-white/10 pb-4">
+                <h3 className="text-gray-500 font-mono text-xs uppercase tracking-widest flex items-center space-x-2">
+                    <Zap size={14} className="text-cyan-400" />
+                    <span>Estimated Crack Times</span>
+                </h3>
+
+                {/* Quantum Aging Slider */}
+                <div className="flex flex-col items-end mt-4 md:mt-0 w-full md:w-1/2">
+                    <div className="flex justify-between w-full text-xs font-mono mb-2">
+                        <span className="text-gray-400">Projection Year: <span className="text-white font-bold">{year}</span></span>
+                        <span className="text-cyan-500">{hardwareMultiplier >= 1000 ? (hardwareMultiplier/1000).toFixed(1) + 'k' : hardwareMultiplier.toFixed(1)}x Faster</span>
+                    </div>
+                    <input
+                        type="range"
+                        min="2024"
+                        max="2050"
+                        step="1"
+                        value={year}
+                        onChange={(e) => setYear(Number(e.target.value))}
+                        className="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                    />
+                    <div className="flex justify-between w-full text-[10px] text-gray-600 font-mono mt-1">
+                        <span>2024 (Now)</span>
+                        <span>2050 (Future)</span>
+                    </div>
+                </div>
+            </div>
 
             <div className="space-y-4">
                 {scenariosWithQuantum.map((scenario, idx) => (

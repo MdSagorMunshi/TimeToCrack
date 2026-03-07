@@ -8,10 +8,12 @@ import CrackTimeline from "@/components/CrackTimeline";
 import DetailedAnalysis from "@/components/DetailedAnalysis";
 import EntropyHistory, { EntropyDataPoint } from "@/components/EntropyHistory";
 import PasskeyDemo from "@/components/PasskeyDemo";
+import DicewareGenerator from "@/components/DicewareGenerator";
 import MethodologyModal from "@/components/MethodologyModal";
 import ExportButton from "@/components/ExportButton";
 import LeakWarning from "@/components/LeakWarning";
 import SarcasticPopup, { getRandomInsult } from "@/components/SarcasticPopup";
+import HashcatSimulator from "@/components/HashcatSimulator";
 
 // Phase 5 & 6 & 7 Components
 import Header from "@/components/Header";
@@ -308,6 +310,8 @@ export default function Home() {
             </motion.div>
 
             <PasskeyDemo />
+            
+            <DicewareGenerator onSelect={setPassword} />
 
             <InputPanel
               password={password}
@@ -316,6 +320,8 @@ export default function Home() {
               contextWords={contextWords}
               onContextChange={setContextWords}
             />
+
+            <HashcatSimulator password={password} entropy={advanced.finalEntropy} />
 
             {/* Only show results if password has length */}
             {password.length > 0 && (
@@ -345,6 +351,7 @@ export default function Home() {
                     quantumTime={quantumTime}
                     risk={risk}
                     verdict={verdict}
+                    leakCount={leakCount}
                   />
 
                   <CrackTimeline combinations={combinations} />
@@ -354,6 +361,7 @@ export default function Home() {
                     finalEntropy={advanced.finalEntropy}
                     penalties={advanced.penalties}
                     password={password}
+                    combinations={combinations}
                   />
 
                   <EntropyHistory history={entropyHistory} />

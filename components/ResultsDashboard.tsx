@@ -6,6 +6,7 @@ import { formatDuration } from "@/lib/cryptoMath";
 import { RiskLevel, getRiskColor } from "@/lib/attackModels";
 import { Lock, Hash, Binary, Zap } from "lucide-react";
 import CrackingSimulation from "./CrackingSimulation";
+import DarkWebReceipt from "./DarkWebReceipt";
 
 interface ResultsDashboardProps {
     entropy: number;
@@ -15,6 +16,7 @@ interface ResultsDashboardProps {
     quantumTime: number;
     verdict: string;
     risk: RiskLevel;
+    leakCount: number | null;
 }
 
 export default function ResultsDashboard({
@@ -25,6 +27,7 @@ export default function ResultsDashboard({
     quantumTime,
     verdict,
     risk,
+    leakCount
 }: ResultsDashboardProps) {
 
     const riskColor = getRiskColor(risk);
@@ -37,7 +40,7 @@ export default function ResultsDashboard({
         label: string;
         value: string | number;
         sub?: string;
-        icon: React.ElementType;
+        icon: any; // Lucide icons have complex types that conflict with React.ElementType sometimes
         delay: number;
     }
 
@@ -114,6 +117,8 @@ export default function ResultsDashboard({
                     GUESS SPACE: {combinations > 0n ? combinations.toString().length > 15 ? Number(combinations).toExponential(2) : combinations.toString() : "0"}
                 </div>
             </div>
+
+            <DarkWebReceipt entropy={entropy} leakCount={leakCount} />
 
             {/* Cracking Simulation (Visual only) */}
             <CrackingSimulation

@@ -4,16 +4,19 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { Penalty } from "@/lib/cryptoMath";
+import MathVisualizer from "./SearchSpaceVisualizer";
 import KeyboardHeatmap from "./KeyboardHeatmap";
+import SearchSpaceVisualizer from "./SearchSpaceVisualizer";
 
 interface DetailedAnalysisProps {
     baseEntropy: number;
     finalEntropy: number;
     penalties: Penalty[];
     password: string;
+    combinations: bigint;
 }
 
-export default function DetailedAnalysis({ baseEntropy, finalEntropy, penalties, password }: DetailedAnalysisProps) {
+export default function DetailedAnalysis({ baseEntropy, finalEntropy, penalties, password, combinations }: DetailedAnalysisProps) {
     return (
         <div className="w-full max-w-2xl mx-auto mt-8 bg-panel-bg border border-white/5 rounded-lg overflow-hidden">
             <div className="p-4 border-b border-white/5 bg-white/5 flex justify-between items-center">
@@ -65,6 +68,7 @@ export default function DetailedAnalysis({ baseEntropy, finalEntropy, penalties,
                 </div>
 
                 <KeyboardHeatmap password={password} />
+                <SearchSpaceVisualizer combinations={combinations} entropy={finalEntropy} />
             </div>
         </div>
     );
